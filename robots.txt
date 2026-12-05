@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mesara-mel-a-mes.com/sitemap.xml
