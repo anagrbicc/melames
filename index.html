@@ -317,15 +317,15 @@ a{color:#681F25}a:hover{color:#4C161B}
 <div style="margin-top: 72px">
 <h3 class="serif" style="margin: 0 0 28px; font-size: clamp(24px,2.2vw,32px); font-weight: 700; text-transform: uppercase">Ostatak ponude</h3>
 <div class="ticker" id="ponuda-ticker">
-<figure class="slide"><img src="images/cevapi-cufte.webp" alt="Ćevapi i ćufte" decoding="async" loading="lazy"><figcaption>Ćevapi i ćufte<span>Spremno za roštilj i tiganj</span></figcaption></figure>
+<figure class="slide"><img src="images/cevapi-cufte.webp" alt="Ćevapi i uštipci" decoding="async" loading="lazy"><figcaption>Ćevapi i uštipci<span>Spremno za roštilj i tiganj</span></figcaption></figure>
 <figure class="slide"><img src="images/sunkarica-tirolska.webp" alt="Šunkarica i tirolska" decoding="async" loading="lazy"><figcaption>Šunkarica i tirolska<span>Za doručak i užinu</span></figcaption></figure>
 <figure class="slide"><img src="images/mesni-hleb.webp" alt="Mesni hleb (Leberkäse)" decoding="async" loading="lazy"><figcaption>Mesni hleb (Leberkäse)<span>Za doručak i užinu</span></figcaption></figure>
-<figure class="slide"><img src="images/urka.webp" alt="Domaća hurka" decoding="async" loading="lazy"><figcaption>Domaća hurka<span>Za meze i trpezu</span></figcaption></figure>
+<figure class="slide"><img src="images/urka.webp" alt="Domaća urka" decoding="async" loading="lazy"><figcaption>Domaća urka<span>Za meze i trpezu</span></figcaption></figure>
 <figure class="slide"><img src="images/kobasice.webp" alt="Domaća kobasica" decoding="async" loading="lazy"><figcaption>Domaća kobasica<span>Za roštilj i tiganj</span></figcaption></figure>
-<figure class="slide" aria-hidden="true"><img src="images/cevapi-cufte.webp" alt="" decoding="async" loading="lazy"><figcaption>Ćevapi i ćufte<span>Spremno za roštilj i tiganj</span></figcaption></figure>
+<figure class="slide" aria-hidden="true"><img src="images/cevapi-cufte.webp" alt="" decoding="async" loading="lazy"><figcaption>Ćevapi i uštipci<span>Spremno za roštilj i tiganj</span></figcaption></figure>
 <figure class="slide" aria-hidden="true"><img src="images/sunkarica-tirolska.webp" alt="" decoding="async" loading="lazy"><figcaption>Šunkarica i tirolska<span>Za doručak i užinu</span></figcaption></figure>
 <figure class="slide" aria-hidden="true"><img src="images/mesni-hleb.webp" alt="" decoding="async" loading="lazy"><figcaption>Mesni hleb (Leberkäse)<span>Za doručak i užinu</span></figcaption></figure>
-<figure class="slide" aria-hidden="true"><img src="images/urka.webp" alt="" decoding="async" loading="lazy"><figcaption>Domaća hurka<span>Za meze i trpezu</span></figcaption></figure>
+<figure class="slide" aria-hidden="true"><img src="images/urka.webp" alt="" decoding="async" loading="lazy"><figcaption>Domaća urka<span>Za meze i trpezu</span></figcaption></figure>
 <figure class="slide" aria-hidden="true"><img src="images/kobasice.webp" alt="" decoding="async" loading="lazy"><figcaption>Domaća kobasica<span>Za roštilj i tiganj</span></figcaption></figure>
 </div>
 </div>
@@ -535,23 +535,91 @@ header.menu-open .burger .ic-open{display:none}
 .ticker .slide{flex:0 0 230px}
 }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
 <script>
-(function(){var header=document.querySelector('header');var burger=document.getElementById('burger');
-if(burger&&header){burger.addEventListener('click',function(){var open=header.classList.toggle('menu-open');burger.setAttribute('aria-expanded',open?'true':'false');burger.setAttribute('aria-label',open?'Zatvori meni':'Otvori meni');});}
-window.closeMenu=function(){if(header)header.classList.remove('menu-open');if(burger){burger.setAttribute('aria-expanded','false');burger.setAttribute('aria-label','Otvori meni');}};
-var sel='.intro-grid,.prod-head>*,.prod-grid,.story-grid>*,.rev-grid,.faq-list,.visit-grid>*';
-try{var els=Array.prototype.slice.call(document.querySelectorAll(sel));
-if(!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('is-in');});}
-else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target);}});},{threshold:0.12,rootMargin:'0px 0px -8% 0px'});els.forEach(function(el){io.observe(el);});}
-}catch(e){try{document.querySelectorAll(sel).forEach(function(el){el.classList.add('is-in');});}catch(_){}}
-try{var ticker=document.getElementById('ponuda-ticker');
-if(ticker){var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var paused=false,started=false,period=0;
-ticker.addEventListener('mouseenter',function(){paused=true;});ticker.addEventListener('mouseleave',function(){paused=false;});
-ticker.addEventListener('touchstart',function(){paused=true;},{passive:true});ticker.addEventListener('touchend',function(){paused=false;});
-var tick=function(){if(!paused&&period>0){ticker.scrollLeft+=0.5;if(ticker.scrollLeft>=period)ticker.scrollLeft-=period;}window.requestAnimationFrame(tick);};
-var begin=function(){if(started||reduce)return;started=true;var a=ticker.children[0],b=ticker.children[5];period=(a&&b)?(b.offsetLeft-a.offsetLeft):Math.round(ticker.scrollWidth/2);window.requestAnimationFrame(tick);};
-if('IntersectionObserver' in window){var tio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)begin();});},{threshold:0.2});tio.observe(ticker);}else{begin();}}
-}catch(e2){}})();
+(function(){
+  var header=document.querySelector('header');
+  var burger=document.getElementById('burger');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGSAP=(typeof window.gsap!=='undefined');
+  var hasLenis=(typeof window.Lenis!=='undefined');
+  function headerH(){return header?header.offsetHeight:0;}
+
+  if(burger&&header){burger.addEventListener('click',function(){var open=header.classList.toggle('menu-open');burger.setAttribute('aria-expanded',open?'true':'false');burger.setAttribute('aria-label',open?'Zatvori meni':'Otvori meni');});}
+
+  // Lenis smooth scroll
+  var lenis=null;
+  if(hasLenis&&!reduce){
+    lenis=new Lenis({lerp:0.1,smoothWheel:true});
+    if(hasGSAP){
+      lenis.on('scroll',function(){try{ScrollTrigger.update();}catch(e){}});
+      gsap.ticker.add(function(t){lenis.raf(t*1000);});
+      gsap.ticker.lagSmoothing(0);
+    }else{
+      (function raf(x){lenis.raf(x);requestAnimationFrame(raf);})();
+    }
+  }
+  window.closeMenu=function(){if(header)header.classList.remove('menu-open');if(burger){burger.setAttribute('aria-expanded','false');burger.setAttribute('aria-label','Otvori meni');}};
+
+  // smooth in-page anchors
+  function goTo(id){var el=document.getElementById(id);if(!el)return;var off=-(headerH()+8);
+    if(lenis){lenis.scrollTo(el,{offset:off});}
+    else{var y=el.getBoundingClientRect().top+window.pageYOffset+off;window.scrollTo({top:y,behavior:reduce?'auto':'smooth'});}}
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'),function(a){
+    var href=a.getAttribute('href');
+    if(href&&href.length>1){a.addEventListener('click',function(e){var t=document.getElementById(href.slice(1));
+      if(t){e.preventDefault();if(a.closest('.mpanel'))window.closeMenu();goTo(href.slice(1));}});}
+  });
+
+  // reveal animations
+  var sel='.intro-grid,.prod-head>*,.prod-grid,.story-grid>*,.rev-grid,.faq-list,.visit-grid>*';
+  var els=Array.prototype.slice.call(document.querySelectorAll(sel));
+  if(reduce){els.forEach(function(el){el.classList.add('is-in');});}
+  else if(hasGSAP){
+    gsap.registerPlugin(ScrollTrigger);
+    els.forEach(function(el){gsap.from(el,{opacity:0,y:30,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}});});
+  }else{
+    try{if(!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('is-in');});}
+      else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target);}});},{threshold:0.12,rootMargin:'0px 0px -8% 0px'});els.forEach(function(el){io.observe(el);});}
+    }catch(e){els.forEach(function(el){el.classList.add('is-in');});}
+  }
+
+  // "Ostatak ponude" seamless marquee (GSAP) - works on mobile
+  var ticker=document.getElementById('ponuda-ticker');
+  if(ticker&&!reduce){
+    if(hasGSAP){
+      var track=document.createElement('div');
+      track.className='ticker-track';
+      track.style.display='flex';track.style.flex='0 0 auto';track.style.willChange='transform';
+      while(ticker.firstChild){track.appendChild(ticker.firstChild);}
+      ticker.appendChild(track);
+      ticker.style.overflow='hidden';
+      var anim=null;
+      function build(){
+        if(anim){anim.kill();gsap.set(track,{x:0});}
+        var half=track.scrollWidth/2;
+        if(half<=0)return;
+        var speed=42;
+        anim=gsap.to(track,{x:-half,duration:half/speed,ease:'none',repeat:-1});
+      }
+      ticker.addEventListener('mouseenter',function(){if(anim)anim.pause();});
+      ticker.addEventListener('mouseleave',function(){if(anim)anim.play();});
+      if(document.readyState==='complete')build();else window.addEventListener('load',build);
+      var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,250);});
+    }else{
+      var paused=false,started=false,period=0;
+      ticker.addEventListener('mouseenter',function(){paused=true;});
+      ticker.addEventListener('mouseleave',function(){paused=false;});
+      ticker.addEventListener('touchstart',function(){paused=true;},{passive:true});
+      ticker.addEventListener('touchend',function(){paused=false;});
+      var tick=function(){if(!paused&&period>0){ticker.scrollLeft+=0.5;if(ticker.scrollLeft>=period)ticker.scrollLeft-=period;}requestAnimationFrame(tick);};
+      var begin=function(){if(started)return;started=true;var a=ticker.children[0],b=ticker.children[5];period=(a&&b)?(b.offsetLeft-a.offsetLeft):Math.round(ticker.scrollWidth/2);requestAnimationFrame(tick);};
+      if('IntersectionObserver' in window){var tio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)begin();});},{threshold:0.2});tio.observe(ticker);}else{begin();}
+    }
+  }
+})();
 </script>
 </body>
 </html>
