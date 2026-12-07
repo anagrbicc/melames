@@ -316,7 +316,7 @@ a{color:#681F25}a:hover{color:#4C161B}
 </div>
 <div style="margin-top: 72px">
 <h3 class="serif" style="margin: 0 0 28px; font-size: clamp(24px,2.2vw,32px); font-weight: 700; text-transform: uppercase">Ostatak ponude</h3>
-<div class="ticker" id="ponuda-ticker">
+<div class="ticker" id="ponuda-ticker" data-lenis-prevent>
 <figure class="slide"><img src="images/cevapi-cufte.webp" alt="Ćevapi i uštipci" decoding="async" loading="lazy"><figcaption>Ćevapi i uštipci<span>Spremno za roštilj i tiganj</span></figcaption></figure>
 <figure class="slide"><img src="images/sunkarica-tirolska.webp" alt="Šunkarica i tirolska" decoding="async" loading="lazy"><figcaption>Šunkarica i tirolska<span>Za doručak i užinu</span></figcaption></figure>
 <figure class="slide"><img src="images/mesni-hleb.webp" alt="Mesni hleb (Leberkäse)" decoding="async" loading="lazy"><figcaption>Mesni hleb (Leberkäse)<span>Za doručak i užinu</span></figcaption></figure>
@@ -512,6 +512,11 @@ a{color:#681F25}a:hover{color:#4C161B}
 
 <style>
 html{scroll-behavior:smooth}
+html.lenis,html.lenis body{height:auto}
+html.lenis,.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+.lenis.lenis-smooth iframe{pointer-events:none}
 .mpanel{display:none}
 header.menu-open .mpanel{display:block}
 .burger .ic-close{display:none}
@@ -553,6 +558,7 @@ header.menu-open .burger .ic-open{display:none}
   var lenis=null;
   if(hasLenis&&!reduce){
     lenis=new Lenis({lerp:0.1,smoothWheel:true});
+    document.documentElement.style.scrollBehavior='auto';
     if(hasGSAP){
       lenis.on('scroll',function(){try{ScrollTrigger.update();}catch(e){}});
       gsap.ticker.add(function(t){lenis.raf(t*1000);});
@@ -586,38 +592,31 @@ header.menu-open .burger .ic-open{display:none}
     }catch(e){els.forEach(function(el){el.classList.add('is-in');});}
   }
 
-  // "Ostatak ponude" seamless marquee (GSAP) - works on mobile
+  // "Ostatak ponude" - auto marquee + rucni horizontalni skrol (radi i na mobilnom)
   var ticker=document.getElementById('ponuda-ticker');
   if(ticker&&!reduce){
-    if(hasGSAP){
-      var track=document.createElement('div');
-      track.className='ticker-track';
-      track.style.display='flex';track.style.flex='0 0 auto';track.style.willChange='transform';
-      while(ticker.firstChild){track.appendChild(ticker.firstChild);}
-      ticker.appendChild(track);
-      ticker.style.overflow='hidden';
-      var anim=null;
-      function build(){
-        if(anim){anim.kill();gsap.set(track,{x:0});}
-        var half=track.scrollWidth/2;
-        if(half<=0)return;
-        var speed=42;
-        anim=gsap.to(track,{x:-half,duration:half/speed,ease:'none',repeat:-1});
-      }
-      ticker.addEventListener('mouseenter',function(){if(anim)anim.pause();});
-      ticker.addEventListener('mouseleave',function(){if(anim)anim.play();});
-      if(document.readyState==='complete')build();else window.addEventListener('load',build);
-      var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,250);});
-    }else{
-      var paused=false,started=false,period=0;
-      ticker.addEventListener('mouseenter',function(){paused=true;});
-      ticker.addEventListener('mouseleave',function(){paused=false;});
-      ticker.addEventListener('touchstart',function(){paused=true;},{passive:true});
-      ticker.addEventListener('touchend',function(){paused=false;});
-      var tick=function(){if(!paused&&period>0){ticker.scrollLeft+=0.5;if(ticker.scrollLeft>=period)ticker.scrollLeft-=period;}requestAnimationFrame(tick);};
-      var begin=function(){if(started)return;started=true;var a=ticker.children[0],b=ticker.children[5];period=(a&&b)?(b.offsetLeft-a.offsetLeft):Math.round(ticker.scrollWidth/2);requestAnimationFrame(tick);};
-      if('IntersectionObserver' in window){var tio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)begin();});},{threshold:0.2});tio.observe(ticker);}else{begin();}
+    var half=0, pos=0, hovering=false, lastTouch=0, lastAutoLeft=-1, speed=0.5;
+    function measure(){var a=ticker.children[0],b=ticker.children[5];half=(a&&b)?(b.offsetLeft-a.offsetLeft):Math.round(ticker.scrollWidth/2);}
+    function wrapManual(){if(half<=0)return;if(ticker.scrollLeft>=half){ticker.scrollLeft-=half;}else if(ticker.scrollLeft<0){ticker.scrollLeft+=half;}}
+    function bump(){lastTouch=Date.now();}
+    ticker.addEventListener('mouseenter',function(){hovering=true;});
+    ticker.addEventListener('mouseleave',function(){hovering=false;pos=ticker.scrollLeft;});
+    ticker.addEventListener('pointerdown',bump);
+    ticker.addEventListener('wheel',bump,{passive:true});
+    ticker.addEventListener('touchstart',bump,{passive:true});
+    ticker.addEventListener('touchmove',bump,{passive:true});
+    ticker.addEventListener('scroll',function(){
+      if(Math.abs(ticker.scrollLeft-lastAutoLeft)<=3)return; // nas auto-skrol, ignorisi
+      bump(); wrapManual(); pos=ticker.scrollLeft;
+    },{passive:true});
+    function frame(){
+      var paused=hovering||(Date.now()-lastTouch<1500);
+      if(!paused&&half>0){pos+=speed;if(pos>=half)pos-=half;ticker.scrollLeft=pos;lastAutoLeft=ticker.scrollLeft;}
+      requestAnimationFrame(frame);
     }
+    function start(){measure();pos=ticker.scrollLeft||0;requestAnimationFrame(frame);}
+    if(document.readyState==='complete')start();else window.addEventListener('load',start);
+    var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(measure,250);});
   }
 })();
 </script>
