@@ -592,31 +592,40 @@ header.menu-open .burger .ic-open{display:none}
     }catch(e){els.forEach(function(el){el.classList.add('is-in');});}
   }
 
-  // "Ostatak ponude" - auto marquee + rucni horizontalni skrol (radi i na mobilnom)
+  // "Ostatak ponude" - gladak auto marquee (transform) + rucno prevlacenje, bez treperenja
   var ticker=document.getElementById('ponuda-ticker');
   if(ticker&&!reduce){
-    var half=0, pos=0, hovering=false, lastTouch=0, lastAutoLeft=-1, speed=0.5;
-    function measure(){var a=ticker.children[0],b=ticker.children[5];half=(a&&b)?(b.offsetLeft-a.offsetLeft):Math.round(ticker.scrollWidth/2);}
-    function wrapManual(){if(half<=0)return;if(ticker.scrollLeft>=half){ticker.scrollLeft-=half;}else if(ticker.scrollLeft<0){ticker.scrollLeft+=half;}}
-    function bump(){lastTouch=Date.now();}
-    ticker.addEventListener('mouseenter',function(){hovering=true;});
-    ticker.addEventListener('mouseleave',function(){hovering=false;pos=ticker.scrollLeft;});
-    ticker.addEventListener('pointerdown',bump);
-    ticker.addEventListener('wheel',bump,{passive:true});
-    ticker.addEventListener('touchstart',bump,{passive:true});
-    ticker.addEventListener('touchmove',bump,{passive:true});
-    ticker.addEventListener('scroll',function(){
-      if(Math.abs(ticker.scrollLeft-lastAutoLeft)<=3)return; // nas auto-skrol, ignorisi
-      bump(); wrapManual(); pos=ticker.scrollLeft;
-    },{passive:true});
-    function frame(){
-      var paused=hovering||(Date.now()-lastTouch<1500);
-      if(!paused&&half>0){pos+=speed;if(pos>=half)pos-=half;ticker.scrollLeft=pos;lastAutoLeft=ticker.scrollLeft;}
-      requestAnimationFrame(frame);
-    }
-    function start(){measure();pos=ticker.scrollLeft||0;requestAnimationFrame(frame);}
+    var track=document.createElement('div');
+    track.className='ticker-track';
+    track.style.cssText='display:flex;flex:0 0 auto;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)';
+    while(ticker.firstChild){track.appendChild(ticker.firstChild);}
+    ticker.appendChild(track);
+    ticker.style.overflow='hidden';
+    ticker.style.touchAction='pan-y';
+    ticker.style.cursor='grab';
+
+    var half=0, offset=0, speed=0.4, dragging=false, startX=0, startOff=0, idleUntil=0, vx=0, lastX=0, lastT=0, hover=false;
+    function measure(){half=Math.round(track.scrollWidth/2);}
+    function norm(o){ if(half<=0)return o; while(o<=-half)o+=half; while(o>0)o-=half; return o; }
+    function apply(){ track.style.transform='translate3d('+offset.toFixed(2)+'px,0,0)'; }
+
+    function down(e){ dragging=true; vx=0; startX=e.clientX; lastX=startX; lastT=performance.now(); startOff=offset; ticker.style.cursor='grabbing'; try{ticker.setPointerCapture(e.pointerId);}catch(_){} }
+    function move(e){ if(!dragging)return; var dx=e.clientX-startX; offset=norm(startOff+dx); var now=performance.now(); if(now>lastT){vx=(e.clientX-lastX)/(now-lastT);lastX=e.clientX;lastT=now;} apply(); }
+    function up(){ if(!dragging)return; dragging=false; ticker.style.cursor='grab'; idleUntil=Date.now()+1400;
+      var v=vx*16; vx=0;
+      (function glide(){ if(dragging)return; if(Math.abs(v)>0.25){ offset=norm(offset+v); apply(); v*=0.92; idleUntil=Date.now()+1400; requestAnimationFrame(glide); } })(); }
+
+    ticker.addEventListener('pointerdown',down);
+    ticker.addEventListener('pointermove',move);
+    ticker.addEventListener('pointerup',up);
+    ticker.addEventListener('pointercancel',up);
+    ticker.addEventListener('mouseenter',function(){hover=true;});
+    ticker.addEventListener('mouseleave',function(){hover=false;});
+
+    function frame(){ if(half>0 && !dragging && !hover && Date.now()>=idleUntil){ offset=norm(offset-speed); apply(); } requestAnimationFrame(frame); }
+    function start(){ measure(); offset=0; apply(); requestAnimationFrame(frame); }
     if(document.readyState==='complete')start();else window.addEventListener('load',start);
-    var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(measure,250);});
+    var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){var r=half>0?offset/half:0;measure();offset=norm(r*half);apply();},250);});
   }
 })();
 </script>
